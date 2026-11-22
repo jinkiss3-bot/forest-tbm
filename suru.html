@@ -1,0 +1,443 @@
+<title>수구 점검기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+/* 레이아웃: 한 화면에 한 단계. 큰 글씨, 큰 버튼, 신호등 판정. 현장 고령 관리감독자용 */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --fg:#14201b; --muted:#4f5d56; --line:#c9d1cc;
+  --accent:#1f5e4a; --accent-fg:#ffffff;
+  --ok:#17733a; --ok-bg:#e3f3e8; --warn:#8a5a00; --warn-bg:#fff3d6; --bad:#b3261e; --bad-bg:#fbe5e3;
+  --font:'Noto Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111815; --surface:#1a2420; --fg:#eef3f0; --muted:#a9b7b0; --line:#34433c;
+  --accent:#5fbf98; --accent-fg:#0d1512;
+  --ok:#6fd48f; --ok-bg:#163222; --warn:#ffcf6b; --warn-bg:#3a2e12; --bad:#ff8a80; --bad-bg:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111815; --surface:#1a2420; --fg:#eef3f0; --muted:#a9b7b0; --line:#34433c;
+  --accent:#5fbf98; --accent-fg:#0d1512;
+  --ok:#6fd48f; --ok-bg:#163222; --warn:#ffcf6b; --warn-bg:#3a2e12; --bad:#ff8a80; --bad-bg:#3a1a18; color-scheme:dark}
+[hidden]{display:none!important}
+img{max-width:100%;height:auto}
+html,body{background:var(--bg)}
+body{color:var(--fg);font-family:var(--font);font-size:19px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 32px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;font-weight:900;margin:0}
+.tag{font-size:14px;color:var(--muted)}
+h2{font-size:23px;font-weight:900;margin:0;text-wrap:balance}
+p{margin:0}
+.inapp{background:var(--bad-bg);border-bottom:3px solid var(--bad);margin:-12px calc(-1*max(16px,env(safe-area-inset-left,0px))) 0;padding:14px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
+.inapp b{color:var(--bad);font-size:22px}
+.inapp .addr{font-size:15px;word-break:break-all;color:var(--muted)}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:72px;border-radius:14px;border:0;
+  background:var(--accent);color:var(--accent-fg);font:900 24px/1.25 var(--font);cursor:pointer;padding:14px;text-align:center}
+.big.sub{background:var(--surface);color:var(--fg);border:2px solid var(--line);font-weight:700;font-size:20px;min-height:60px}
+.big small{display:block;font-size:16px;font-weight:700;opacity:.85}
+.big:focus-visible,.small:focus-visible{outline:4px solid #ff9f1c;outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card svg{width:100%;height:auto}
+.stepbar{font-size:16px;font-weight:700;color:var(--muted)}
+.ask{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:900;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.dot{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#111;border:3px solid #fff;box-shadow:0 0 0 1px #0006}
+.stage{position:relative;align-self:center;max-width:100%}
+canvas.cv{display:block;touch-action:none;border-radius:10px;max-width:100%;background:#000}
+canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 10px #0008;pointer-events:none}
+.live{font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.msg{border-radius:10px;padding:10px 14px;font-weight:700;font-size:17px;background:var(--bad-bg);color:var(--bad)}
+.verdict{border-radius:16px;padding:18px;text-align:center;font-weight:900;font-size:30px;border:3px solid}
+.ok{--c:var(--ok);--cb:var(--ok-bg)}.warn{--c:var(--warn);--cb:var(--warn-bg)}.bad{--c:var(--bad);--cb:var(--bad-bg)}
+.verdict{background:var(--cb);color:var(--c);border-color:var(--c)}
+.check{background:var(--surface);border:2px solid var(--line);border-left:10px solid var(--c);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.check .k{font-size:16px;color:var(--muted);font-weight:700}
+.check .v{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--c)}
+.check .m{font-size:19px;font-weight:700}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:calc(50% - 4px);border-radius:8px;border:2px solid var(--line)}
+.note{font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.small{background:none;border:0;color:var(--accent);font:700 17px var(--font);text-decoration:underline;cursor:pointer;padding:6px}
+input[type=file].vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.steps3{display:flex;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:700;color:var(--muted)}
+.steps3 span{padding:4px 10px;border-radius:999px;border:2px solid var(--line)}
+.steps3 span.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.steps3 span.done{color:var(--ok);border-color:var(--ok)}
+.intro3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.intro3 .card{padding:12px}
+@media (prefers-reduced-motion:no-preference){.big{transition:transform .08s}.big:active{transform:scale(.98)}}
+</style>
+
+<div class="inapp" id="inapp" hidden>
+  <b>크롬에서 열어 주세요</b>
+  <span>이 화면(카카오톡·Claude 앱 등) 안에서는 카메라와 갤러리가 열리지 않을 수 있어요.</span>
+  <div class="row">
+    <a class="big" id="openChrome" href="#" style="text-decoration:none;min-height:60px;font-size:20px">크롬으로 열기</a>
+    <button class="big sub" id="copyAddr" type="button" style="min-height:60px">주소 복사</button>
+  </div>
+  <span class="addr" id="addrText"></span>
+</div>
+<div class="wrap">
+  <header><h1>수구 점검기</h1><span class="tag">시제품 0.3</span></header>
+
+  <!-- 시작 -->
+  <section id="home" class="wrap">
+    <div class="card">
+      <h2>무엇을 점검할까요?</h2>
+      <p>벌목이 끝난 그루터기와 쓰러진 나무를 찍어서, 근로자가 수구를 잘 냈는지 확인합니다.</p>
+    </div>
+    <button class="big" id="goAfter" type="button">벌목 후 점검<small>그루터기·밑동 사진으로 수구각, 깊이, 경첩부 확인</small></button>
+    <button class="big sub" id="goBefore" type="button">추구 전 점검<small>수구만 낸 나무를 옆에서 찍어 확인</small></button>
+  </section>
+
+  <!-- 벌목 후 점검 안내 -->
+  <section id="intro" class="wrap" hidden>
+    <h2>보통 사진 2장을 찍습니다</h2>
+    <div class="intro3" id="intro3"></div>
+    <p>수구를 <b>아래로</b> 벴으면 비스듬한 면이 <b>그루터기</b>에, <b>위로</b> 벴으면 <b>쓰러진 나무 밑동</b>에 남습니다. 1번 사진 다음에 어느 쪽으로 벴는지 물어봅니다.</p>
+    <button class="big" id="btnStart" type="button">시작하기</button>
+    <button class="small" id="btnHome0" type="button">처음으로</button>
+  </section>
+
+  <!-- 벤 방향 묻기 -->
+  <section id="dir" class="wrap" hidden>
+    <h2>수구를 어느 쪽으로 비스듬히 벴나요?</h2>
+    <button class="big" id="dirDown" type="button">아래로<small>그루터기 옆을 찍습니다</small></button>
+    <button class="big" id="dirUp" type="button">위로<small>쓰러진 나무 밑동 옆을 찍습니다</small></button>
+    <button class="big sub" id="dirBoth" type="button">위아래 다<small>둘 다 찍어서 각도를 더합니다</small></button>
+    <button class="small" id="dirBack" type="button">1번 사진으로 돌아가기</button>
+  </section>
+
+  <!-- 촬영·점 찍기 -->
+  <section id="shot" class="wrap" hidden>
+    <div class="steps3" id="stepbar"></div>
+    <h2 id="shotTitle"></h2>
+    <div id="pick" class="wrap" style="gap:12px">
+      <div class="card" id="howCard"></div>
+      <button class="big" id="btnPhoto" type="button">사진 찍기 · 불러오기<small>누르면 카메라나 갤러리를 고를 수 있습니다</small></button>
+      <input type="file" id="fileLib" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
+      <p style="font-size:16px;color:var(--muted)">카메라가 안 열리면 휴대폰 카메라 앱으로 먼저 찍은 뒤, 이 버튼을 눌러 갤러리에서 고르세요.</p>
+      <button class="small" id="btnSample" type="button">예시 그림으로 연습하기</button>
+    </div>
+    <div id="mark" class="wrap" style="gap:12px" hidden>
+      <div class="ask" id="ask"></div>
+      <div class="stage"><canvas class="cv" id="cv"></canvas><canvas class="loupe" id="loupe" width="260" height="260" hidden></canvas></div>
+      <p class="live" id="live"></p>
+      <p class="msg" id="msg" hidden></p>
+      <button class="big" id="btnNext" type="button">다음</button>
+      <div class="row">
+        <button class="big sub" id="btnUndo" type="button">점 하나 지우기</button>
+        <button class="big sub" id="btnRe" type="button">사진 다시</button>
+      </div>
+    </div>
+    <button class="small" id="btnHome1" type="button">처음으로</button>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="wrap" hidden>
+    <div class="verdict" id="verdict"></div>
+    <div class="wrap" id="checks" style="gap:12px"></div>
+    <button class="big" id="btnSpeak" type="button">소리로 듣기</button>
+    <div class="thumbs" id="thumbs"></div>
+    <p style="font-size:16px;color:var(--muted)">기록이 필요하면 이 화면을 휴대폰으로 캡처해 두세요.</p>
+    <div class="row">
+      <button class="big sub" id="btnBack" type="button">점 다시 맞추기</button>
+      <button class="big sub" id="btnHome2" type="button">처음으로</button>
+    </div>
+  </section>
+
+  <div class="note">
+    <p><b>판정 기준</b> (산업안전보건기준에 관한 규칙 제405조, KOSHA GUIDE B-M-13-2025)</p>
+    <p>수구각: 상면·하면 각도 30° 이상. 넓을수록 좋습니다(45° 이상 권장). 넓힐 때는 아래쪽(그루터기 쪽)으로 베면 목재 손실이 없습니다.</p>
+    <p>수구 깊이: 뿌리부분 지름의 1/4 이상 1/3 이하. 경첩부(파괴층) 두께: 직경의 1/10 이상.</p>
+    <p>사진 속 비율로 계산하므로 자는 필요 없습니다. 정면·바로 위에서 찍지 않으면 오차가 생깁니다. 연구용 시제품이며, 실제 판단은 관리감독자가 직접 확인해야 합니다.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const C={o:'#ff9f1c',y:'#ffd23f',b:'#00a6d6',w:'#e5e5e5',p:'#ff6fb5',g:'#7ddc6f'};
+
+  // ---------- 촬영 단계 정의
+  const SVG_TOP=`<svg viewBox="0 0 300 150" role="img" aria-label="그루터기를 바로 위에서 본 그림"><ellipse cx="150" cy="75" rx="120" ry="62" fill="#c79a62"/><path d="M30 75 A120 62 0 0 1 72 28 L72 122 A120 62 0 0 1 30 75Z" fill="#e8cf9f"/><rect x="72" y="20" width="14" height="110" fill="#7a5530"/><text x="40" y="146" font-size="13" fill="currentColor">수구 바닥</text><text x="66" y="14" font-size="13" fill="currentColor">경첩부</text><text x="170" y="80" font-size="13" fill="currentColor">추구면</text></svg>`;
+  const SVG_SIDE_STUMP=`<svg viewBox="0 0 300 150" role="img" aria-label="그루터기를 옆에서 본 그림"><path d="M60 140 L60 92 L140 62 L150 62 L150 56 L240 56 L240 140Z" fill="#a9783f"/><path d="M60 92 L140 62" stroke="#ff9f1c" stroke-width="5"/><path d="M150 56 L240 56" stroke="#00a6d6" stroke-width="5"/><text x="40" y="60" font-size="13" fill="currentColor">비스듬한 면</text><text x="180" y="46" font-size="13" fill="currentColor">추구면</text></svg>`;
+  const SVG_SIDE_BUTT=`<svg viewBox="0 0 300 150" role="img" aria-label="쓰러진 나무 밑동을 옆에서 본 그림"><path d="M20 50 L230 50 L250 80 L230 82 L230 120 L20 120Z" fill="#a9783f"/><path d="M230 50 L250 80" stroke="#ff9f1c" stroke-width="5"/><path d="M230 82 L230 120" stroke="#00a6d6" stroke-width="5"/><text x="140" y="40" font-size="13" fill="currentColor">비스듬한 면</text><text x="160" y="140" font-size="13" fill="currentColor">추구면</text></svg>`;
+  const SVG_BEFORE=`<svg viewBox="0 0 300 150" role="img" aria-label="수구를 낸 나무를 옆에서 본 그림"><rect x="90" y="5" width="120" height="140" fill="#8a6440"/><path d="M90 60 L140 85 L90 85Z" fill="var(--surface)"/><path d="M90 60 L140 85" stroke="#ff9f1c" stroke-width="5"/><path d="M90 85 L140 85" stroke="#00a6d6" stroke-width="5"/></svg>`;
+
+  const SHOTS={
+    top:{title:'그루터기를 바로 위에서 찍으세요', svg:SVG_TOP,
+      how:['그루터기 바로 위에서 휴대폰을 땅과 나란히 듭니다.','그루터기 전체가 화면에 들어오게 찍습니다.'],
+      pts:[['넘어간 쪽 나무 끝(수구 시작)',C.o],['수구 바닥이 끝나는 곳(경첩부 앞)',C.y],['경첩부가 끝나는 곳(추구 시작)',C.b],['반대편 나무 끝',C.w]], sample:'top'},
+    stump:{title:'그루터기를 옆에서 찍으세요', svg:SVG_SIDE_STUMP,
+      how:['넘어간 방향과 직각인 옆에 서서, 그루터기 높이에서 찍습니다.','아래쪽으로 비스듬히 벤 각도를 잽니다.'],
+      pts:[['수구 꼭짓점(가장 안쪽)',C.y],['비스듬한 면이 나무 겉에 닿는 곳',C.o],['추구면(윗면) 한쪽 끝',C.b],['추구면(윗면) 다른 쪽 끝',C.w]],
+      sample:'stump'},
+    butt:{title:'쓰러진 나무 밑동을 옆에서 찍으세요', svg:SVG_SIDE_BUTT,
+      how:['밑동 끝을 옆에서 찍습니다.','위쪽으로 비스듬히 벤 각도를 잽니다.'],
+      pts:[['수구 꼭짓점(가장 안쪽)',C.y],['비스듬한 면이 나무 겉에 닿는 곳',C.o],['추구면 한쪽 끝',C.b],['추구면 다른 쪽 끝',C.w]],
+      sample:'butt'},
+    before:{title:'수구를 옆에서 찍으세요', svg:SVG_BEFORE,
+      how:['넘어갈 방향과 직각인 옆에 서서, 수구 높이에서 똑바로 찍습니다.','수구 V자와 나무 양쪽 끝이 다 보이게 합니다.'],
+      pts:[['수구 윗면이 나무 겉에 닿는 곳',C.o],['수구 꼭짓점(가장 안쪽)',C.y],['수구 아랫면이 나무 겉에 닿는 곳',C.b],['나무 반대편 끝',C.w]], sample:'before'}
+  };
+  const MODES={after:['top'], before:['before']};
+  const DIRS={down:['top','stump'], up:['top','butt'], both:['top','stump','butt']};
+
+  let mode=null, idx=0, data={};   // data[shotId] = {img:canvas, pts:[], skipped:bool, val:{}}
+  const cv=$('cv'), ctx=cv.getContext('2d'), lp=$('loupe'), lctx=lp.getContext('2d');
+  let drag=-1;
+
+  function show(id){ ['home','intro','dir','shot','result'].forEach(s=>$(s).hidden=(s!==id)); window.scrollTo(0,0); }
+  function cur(){ return MODES[mode][idx]; }
+  const SHORT={top:'위에서',stump:'그루터기 옆',butt:'밑동 옆',before:'수구 옆'};
+  let dirChosen=false;
+
+  function startMode(m){
+    mode=m; idx=0; data={}; dirChosen=false; MODES.after=['top'];
+    if(m==='after'){
+      $('intro3').innerHTML=
+        `<div class="card"><b>1. 그루터기 위에서</b>${SHOTS.top.svg}<span style="font-size:16px;color:var(--muted)">깊이 · 경첩부</span></div>`+
+        `<div class="card"><b>2. 옆에서 (벤 쪽)</b>${SHOTS.butt.svg}<span style="font-size:16px;color:var(--muted)">수구각 · 아래로 벴으면 그루터기 옆, 위로 벴으면 밑동 옆</span></div>`;
+      show('intro');
+    } else openShot();
+  }
+  function chooseDir(k){ MODES.after=DIRS[k].slice(); dirChosen=true; ['stump','butt'].forEach(s=>{ if(!MODES.after.includes(s)) delete data[s]; }); idx=1; openShot(); }
+  function openShot(){
+    const id=cur(), S=SHOTS[id], list=(mode==='after'&&!dirChosen)?['top','side']:MODES[mode], n=list.length;
+    $('stepbar').innerHTML = n>1 ? list.map((k,i)=>`<span class="${i===idx?'on':(i<idx?'done':'')}">${i+1}. ${SHORT[k]||'옆에서'}</span>`).join('') : '';
+    $('shotTitle').textContent=S.title;
+    $('howCard').innerHTML = S.svg + '<ol style="margin:0;padding-left:1.3em">'+S.how.map(t=>`<li>${t}</li>`).join('')+'</ol>';
+    const d=data[id];
+    if(d && d.img && !d.skipped){ $('pick').hidden=true; $('mark').hidden=false; fit(); draw(); }
+    else { $('pick').hidden=false; $('mark').hidden=true; }
+    show('shot');
+  }
+
+  // ---------- 이미지
+  function useImage(src){
+    const s=Math.min(1,1600/Math.max(src.width,src.height)), c=document.createElement('canvas');
+    c.width=Math.round(src.width*s); c.height=Math.round(src.height*s); c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    data[cur()]={img:c, pts:[], skipped:false};
+    cv.width=c.width; cv.height=c.height;
+    $('pick').hidden=true; $('mark').hidden=false; $('msg').hidden=true; fit(); draw();
+  }
+  function loadFile(e){
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const url=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>{ useImage(im); URL.revokeObjectURL(url); };
+    im.src=url; e.target.value='';
+  }
+  $('fileLib').addEventListener('change',loadFile);
+  $('btnPhoto').onclick=()=>$('fileLib').click();
+  $('btnStart').onclick=()=>openShot();
+  $('btnHome0').onclick=()=>show('home');
+  function fit(){
+    const d=data[cur()]; if(!d) return; cv.width=d.img.width; cv.height=d.img.height;
+    const maxW=$('mark').clientWidth||600, maxH=Math.max(260,innerHeight*0.6), r=Math.min(maxW/cv.width,maxH/cv.height);
+    cv.style.width=Math.round(cv.width*r)+'px'; cv.style.height=Math.round(cv.height*r)+'px';
+  }
+  addEventListener('resize',()=>{ if(!$('mark').hidden){ fit(); draw(); } });
+
+  // ---------- 계산
+  const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+  function lineAngle(p1,p2,p3,p4){ let d=Math.abs(ang(p1,p2)-ang(p3,p4))*180/Math.PI; d%=180; if(d>90) d=180-d; return d; }
+  function compute(id,p){
+    if(id==='top'){
+      const L=Math.hypot(p[3].x-p[0].x,p[3].y-p[0].y); if(L<5) return {err:'점 1과 4가 너무 가깝습니다.'};
+      const ux=(p[3].x-p[0].x)/L, uy=(p[3].y-p[0].y)/L, t=q=>(q.x-p[0].x)*ux+(q.y-p[0].y)*uy;
+      const t2=t(p[1]), t3=t(p[2]);
+      if(!(t2>0 && t3>=t2 && t3<L)) return {err:'점을 1→2→3→4 순서로, 나무를 가로질러 한 줄로 찍어 주세요.'};
+      return {depth:t2/L, hinge:(t3-t2)/L};
+    }
+    if(id==='stump'||id==='butt') return {angle:lineAngle(p[0],p[1],p[2],p[3])};
+    if(id==='before'){
+      const v1={x:p[0].x-p[1].x,y:p[0].y-p[1].y}, v3={x:p[2].x-p[1].x,y:p[2].y-p[1].y}, n1=Math.hypot(v1.x,v1.y), n3=Math.hypot(v3.x,v3.y);
+      if(n1<3||n3<3) return {err:'점이 너무 가깝습니다.'};
+      const a=Math.acos(Math.max(-1,Math.min(1,(v1.x*v3.x+v1.y*v3.y)/(n1*n3))))*180/Math.PI;
+      const lx=p[2].x-p[0].x, ly=p[2].y-p[0].y, ll=Math.hypot(lx,ly); if(ll<3) return {err:'점 1과 3이 너무 가깝습니다.'};
+      const side=q=>((q.x-p[0].x)*ly-(q.y-p[0].y)*lx)/ll, d2=side(p[1]), d4=side(p[3]);
+      if(Math.sign(d2)!==Math.sign(d4)||Math.abs(d4)<=Math.abs(d2)) return {err:'점 4를 나무 반대편 끝에 찍어 주세요.'};
+      return {angle:a, depth:Math.abs(d2)/Math.abs(d4)};
+    }
+  }
+  const pct=x=>Math.round(x*100)+'%';
+  function liveText(id,v){
+    if(v.err) return '';
+    if(id==='top') return `깊이 ${pct(v.depth)} · 경첩부 ${pct(v.hinge)}`;
+    if(id==='before') return `각도 ${Math.round(v.angle)}° · 깊이 ${pct(v.depth)}`;
+    return `각도 ${Math.round(v.angle)}°`;
+  }
+
+  // ---------- 그리기
+  function draw(){
+    const id=cur(), d=data[id], S=SHOTS[id]; if(!d) return;
+    const s=cv.width/(parseFloat(cv.style.width)||cv.width), p=d.pts;
+    ctx.drawImage(d.img,0,0);
+    ctx.lineCap='round';
+    const L=(a,b,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w*s;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();};
+    if(id==='top' && p.length>=2){ for(let i=1;i<p.length;i++) L(p[i-1],p[i],[C.o,C.y,C.b][i-1]||'#fff',6); }
+    if((id==='stump'||id==='butt')){ if(p.length>=2) L(p[0],p[1],C.o,6); if(p.length>=4) L(p[2],p[3],C.b,6); }
+    if(id==='before'){ if(p.length>=2) L(p[1],p[0],C.o,6); if(p.length>=3) L(p[1],p[2],C.b,6); }
+    p.forEach((q,i)=>{
+      ctx.beginPath(); ctx.arc(q.x,q.y,15*s,0,Math.PI*2); ctx.fillStyle=S.pts[i][1]; ctx.fill();
+      ctx.lineWidth=3*s; ctx.strokeStyle='#fff'; ctx.stroke(); ctx.lineWidth=1*s; ctx.strokeStyle='#000'; ctx.stroke();
+      ctx.fillStyle='#111'; ctx.font=`900 ${17*s}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),q.x,q.y+1*s);
+    });
+    const n=S.pts.length;
+    if(p.length<n){ $('ask').innerHTML=`<span class="dot" style="background:${S.pts[p.length][1]}">${p.length+1}</span><span>${S.pts[p.length][0]}을(를) 누르세요</span>`; $('live').textContent=''; }
+    else {
+      const v=compute(id,p); d.val=v;
+      $('ask').innerHTML=`<span class="dot" style="background:var(--ok-bg)">✔</span><span>점 ${n}개를 다 찍었습니다. 위치가 틀리면 점을 끌어 고치세요.</span>`;
+      $('live').textContent=liveText(id,v);
+      if(v.err){ $('msg').textContent=v.err; $('msg').hidden=false; } else $('msg').hidden=true;
+    }
+  }
+
+  // ---------- 누르기·끌기
+  function toCanvas(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height, s:cv.width/r.width}; }
+  cv.addEventListener('pointerdown',e=>{
+    const d=data[cur()]; if(!d) return; const q=toCanvas(e), n=SHOTS[cur()].pts.length;
+    let best=-1,bd=1e9; d.pts.forEach((p,i)=>{const dd=Math.hypot(p.x-q.x,p.y-q.y); if(dd<bd){bd=dd;best=i;}});
+    if(d.pts.length<n){ d.pts.push({x:q.x,y:q.y}); drag=d.pts.length-1; }   // 다 찍기 전에는 항상 새 점
+    else if(best>=0 && bd<40*q.s) drag=best;                                // 다 찍은 뒤에는 끌어서 고치기
+    else return;
+    try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault(); draw(); loupe();
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(drag<0) return; const d=data[cur()], q=toCanvas(e);
+    d.pts[drag].x=Math.max(0,Math.min(cv.width,q.x)); d.pts[drag].y=Math.max(0,Math.min(cv.height,q.y)); draw(); loupe();
+  });
+  const end=()=>{ drag=-1; lp.hidden=true; };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  function loupe(){
+    if(drag<0) return; const p=data[cur()].pts[drag], z=3, h=lp.width/(2*z);
+    lctx.fillStyle='#000'; lctx.fillRect(0,0,lp.width,lp.height);
+    lctx.drawImage(cv,p.x-h,p.y-h,h*2,h*2,0,0,lp.width,lp.height);
+    lctx.strokeStyle='#fff'; lctx.lineWidth=2; lctx.beginPath(); lctx.moveTo(lp.width/2,0); lctx.lineTo(lp.width/2,lp.height); lctx.moveTo(0,lp.height/2); lctx.lineTo(lp.width,lp.height/2); lctx.stroke();
+    const left=p.x<cv.width/2; lp.style.left=left?'':'8px'; lp.style.right=left?'8px':''; lp.hidden=false;
+  }
+
+  // ---------- 버튼
+  $('goAfter').onclick=()=>startMode('after');
+  $('goBefore').onclick=()=>startMode('before');
+  $('btnHome1').onclick=$('btnHome2').onclick=()=>show('home');
+  $('btnUndo').onclick=()=>{ const d=data[cur()]; if(d&&d.pts.length){ d.pts.pop(); draw(); } };
+  $('btnRe').onclick=()=>{ delete data[cur()]; openShot(); };
+  $('dirDown').onclick=()=>chooseDir('down');
+  $('dirUp').onclick=()=>chooseDir('up');
+  $('dirBoth').onclick=()=>chooseDir('both');
+  $('dirBack').onclick=()=>{ idx=0; openShot(); };
+  $('btnNext').onclick=()=>{
+    const id=cur(), d=data[id], n=SHOTS[id].pts.length;
+    if(!d||d.pts.length<n){ $('msg').textContent=`점 ${n}개를 모두 찍어 주세요. (지금 ${d?d.pts.length:0}개)`; $('msg').hidden=false; return; }
+    if(d.val.err){ $('msg').textContent=d.val.err; $('msg').hidden=false; return; }
+    nextShot();
+  };
+  function nextShot(){
+    if(mode==='after' && cur()==='top'){ show('dir'); return; }
+    if(idx<MODES[mode].length-1){ idx++; openShot(); } else showResult();
+  }
+  $('btnBack').onclick=()=>{ idx=0; openShot(); };
+
+  // ---------- 앱 안 브라우저 안내
+  const APP_URL='https://jinkiss3-bot.github.io/forest-tbm/suru.html';
+  (function(){
+    const ua=navigator.userAgent||'';
+    let framed=false; try{ framed = window.top!==window.self; }catch(_){ framed=true; }
+    const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|; wv\)|Claude/i.test(ua) || framed;
+    if(!inApp) return;
+    $('inapp').hidden=false; $('addrText').textContent=APP_URL;
+    const isAndroid=/Android/i.test(ua);
+    $('openChrome').href = isAndroid ? 'intent://'+APP_URL.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end' : APP_URL;
+    $('openChrome').target='_blank'; $('openChrome').rel='noopener';
+    $('copyAddr').onclick=async()=>{
+      try{ await navigator.clipboard.writeText(APP_URL); $('copyAddr').textContent='복사됨'; }
+      catch(_){ const r=document.createRange(); r.selectNodeContents($('addrText')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $('copyAddr').textContent='주소를 길게 눌러 복사'; }
+    };
+  })();
+
+  // ---------- 판정
+  function judgeAngle(a){
+    const r=Math.round(a);
+    if(a<30) return {s:'bad',v:r+'°',m:'기준(30°) 미달입니다. 아래쪽(그루터기 쪽)으로 비스듬히 더 베어 넓히세요. 목재 손실이 없습니다.',say:`수구 각도는 ${r}도로 기준 미달입니다. 아래쪽으로 더 베어 넓히세요.`};
+    if(a<45) return {s:'warn',v:r+'°',m:'기준은 넘었지만 좁습니다. 아래쪽으로 더 넓게 내면 더 안전합니다.',say:`수구 각도는 ${r}도입니다. 기준은 넘었지만 더 넓히면 안전합니다.`};
+    return {s:'ok',v:r+'°',m:'적정합니다. 넓을수록 좋습니다.',say:`수구 각도는 ${r}도로 적정합니다.`};
+  }
+  function judgeDepth(x){
+    const v=pct(x);
+    if(x<0.25) return {s:'bad',v,m:'수구가 얕습니다. 직경의 1/4 이상으로 베세요.',say:`수구 깊이는 직경의 ${v}로 얕습니다. 4분의 1 이상으로 베세요.`};
+    if(x>1/3+0.005) return {s:'bad',v,m:'수구가 너무 깊습니다. 나무가 뒤로 넘어갈 수 있습니다. 직경의 1/3을 넘지 마세요.',say:`수구 깊이는 직경의 ${v}로 너무 깊습니다. 나무가 뒤로 넘어갈 수 있습니다.`};
+    return {s:'ok',v,m:'적정합니다 (1/4 ~ 1/3).',say:`수구 깊이는 직경의 ${v}로 적정합니다.`};
+  }
+  function judgeHinge(x){
+    const v=pct(x);
+    if(x<0.02) return {s:'bad',v,m:'경첩부가 거의 없습니다(끊김). 경첩부가 없으면 넘어가는 방향을 잃습니다. 직경의 1/10 이상 남기세요.',say:'경첩부가 끊겼습니다. 직경의 10분의 1 이상 남기세요.'};
+    if(x<0.1) return {s:'bad',v,m:'경첩부가 너무 얇습니다. 직경의 1/10 이상 남기세요.',say:`경첩부 두께는 직경의 ${v}로 얇습니다. 10분의 1 이상 남기세요.`};
+    return {s:'ok',v,m:'적정합니다 (1/10 이상).',say:`경첩부 두께는 직경의 ${v}로 적정합니다.`};
+  }
+  let speech='';
+  function showResult(){
+    const items=[];
+    if(mode==='after'){
+      const lo=data.stump?data.stump.val.angle:0, up=data.butt?data.butt.val.angle:0, J=judgeAngle(lo+up);
+      J.k = (data.stump&&data.butt) ? `수구각 (그루터기 ${Math.round(lo)}° + 밑동 ${Math.round(up)}°)` : (data.stump?'수구각 (그루터기 옆, 아래로 벤 각도)':'수구각 (밑동 옆, 위로 벤 각도)'); items.push(J);
+      const D=judgeDepth(data.top.val.depth); D.k='수구 깊이 (직경 대비)'; items.push(D);
+      const H=judgeHinge(data.top.val.hinge); H.k='경첩부 두께 (직경 대비)'; items.push(H);
+    } else {
+      const v=data.before.val, J=judgeAngle(v.angle); J.k='수구각'; items.push(J);
+      const D=judgeDepth(v.depth); D.k='수구 깊이 (직경 대비)'; items.push(D);
+    }
+    const worst=items.some(i=>i.s==='bad')?'bad':items.some(i=>i.s==='warn')?'warn':'ok';
+    $('verdict').className='verdict '+worst;
+    $('verdict').textContent={bad:'✖ 고쳐야 합니다',warn:'△ 기준은 통과, 더 넓히세요',ok:'✔ 적정합니다'}[worst];
+    $('checks').innerHTML=items.map(i=>`<div class="check ${i.s}"><span class="k">${i.k}</span><span class="v">${i.v}</span><span class="m">${i.m}</span></div>`).join('');
+    speech=({bad:'수구를 고쳐야 합니다. ',warn:'기준은 통과했지만 더 넓히면 좋습니다. ',ok:'수구가 적정합니다. '})[worst]+items.map(i=>i.say).join(' ');
+    $('thumbs').innerHTML='';
+    MODES[mode].forEach(id=>{ const d=data[id]; if(!d||d.skipped) return; idx=MODES[mode].indexOf(id); fit(); draw();
+      const o=document.createElement('canvas'), sc=Math.min(1,600/cv.width); o.width=cv.width*sc; o.height=cv.height*sc; o.getContext('2d').drawImage(cv,0,0,o.width,o.height);
+      const im=new Image(); im.alt=SHOTS[id].title; im.src=o.toDataURL('image/jpeg',.8); $('thumbs').appendChild(im); });
+    idx=MODES[mode].length-1;
+    show('result');
+  }
+  $('btnSpeak').onclick=()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(speech); u.lang='ko-KR'; u.rate=.9; speechSynthesis.speak(u);}catch(e){ $('btnSpeak').textContent='이 기기에서는 소리 안내가 안 됩니다'; } };
+
+  // ---------- 예시 그림
+  $('btnSample').onclick=()=>{
+    const c=document.createElement('canvas'); c.width=1200; c.height=900; const g=c.getContext('2d'), k=SHOTS[cur()].sample;
+    const grad=(y0,y1,a,b)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q;};
+    if(k==='top'){ // 깊이 30%, 경첩부 8%
+      g.fillStyle='#4f6b3e'; g.fillRect(0,0,1200,900);
+      const cx=600, cy=450, R=330, x0=cx-R, D=2*R, xa=x0+0.30*D, xh=xa+0.08*D;
+      g.save(); g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.clip();
+      g.fillStyle='#caa06a'; g.fillRect(0,0,1200,900);
+      g.fillStyle='#e6cc98'; g.fillRect(0,0,xa,900);
+      g.fillStyle='#7a5530'; g.fillRect(xa,0,xh-xa,900);
+      g.strokeStyle='#5a3c20'; g.lineWidth=3; for(let y=0;y<900;y+=14){ g.beginPath(); g.moveTo(xa,y); g.lineTo(xh,y+6); g.stroke(); }
+      g.strokeStyle='rgba(90,60,30,.35)'; g.lineWidth=2; for(let r=30;r<R;r+=26){ g.beginPath(); g.arc(cx+20,cy,r,0,Math.PI*2); g.stroke(); }
+      g.restore(); g.strokeStyle='#5b3f28'; g.lineWidth=16; g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.stroke();
+      g.fillStyle='#fff'; g.font='bold 40px sans-serif'; g.fillText('← 넘어간 방향',60,80);
+    } else if(k==='stump'||k==='butt'){
+      g.fillStyle=grad(0,900,'#a8c0ae','#5e7a5f'); g.fillRect(0,0,1200,900);
+      g.fillStyle='#4a5a3a'; g.fillRect(0,760,1200,140);
+      if(k==='stump'){ // 아랫면 35°
+        const L=300,R=900,ax=L+0.30*(R-L),ay=430, fy=ay+Math.tan(35*Math.PI/180)*(ax-L), by=ay-30;
+        g.fillStyle='#8a6440'; g.beginPath(); g.moveTo(L,800); g.lineTo(L,fy); g.lineTo(ax,ay); g.lineTo(ax+20,ay); g.lineTo(ax+20,by); g.lineTo(R,by); g.lineTo(R,800); g.closePath(); g.fill();
+        g.strokeStyle='#e9d3a6'; g.lineWidth=6; g.beginPath(); g.moveTo(L,fy); g.lineTo(ax,ay); g.moveTo(ax+20,by); g.lineTo(R,by); g.stroke();
+        g.fillStyle='#fff'; g.font='bold 40px sans-serif'; g.fillText('← 넘어간 방향',60,80);
+      } else { // 윗면 15°, 누운 통나무
+        const y0=420,y1=640,bx=850;
+        g.fillStyle='#8a6440'; g.beginPath(); g.moveTo(100,y0); g.lineTo(bx,y0); g.lineTo(bx+Math.tan(15*Math.PI/180)*120,y0+120); g.lineTo(bx,y0+125); g.lineTo(bx,y1); g.lineTo(100,y1); g.closePath(); g.fill();
+        g.strokeStyle='#e9d3a6'; g.lineWidth=6; g.beginPath(); g.moveTo(bx,y0); g.lineTo(bx+Math.tan(15*Math.PI/180)*120,y0+120); g.moveTo(bx,y0+125); g.lineTo(bx,y1); g.stroke();
+        g.fillStyle='#fff'; g.font='bold 40px sans-serif'; g.fillText('쓰러진 나무의 밑동 끝',60,80);
+      }
+    } else { // before: 윗면 25°, 깊이 22%
+      g.fillStyle=grad(0,900,'#9fb9a6','#5e7a5f'); g.fillRect(0,0,1200,900);
+      const L=350,R=850,D=R-L,ax=L+0.22*D,ay=470,top=ay-Math.tan(25*Math.PI/180)*(ax-L);
+      g.fillStyle='#8a6440'; g.beginPath(); g.moveTo(L,0); g.lineTo(R,0); g.lineTo(R,800); g.lineTo(L,800); g.lineTo(L,ay); g.lineTo(ax,ay); g.lineTo(L,top); g.closePath(); g.fill();
+      g.strokeStyle='#e9d3a6'; g.lineWidth=6; g.beginPath(); g.moveTo(L,top); g.lineTo(ax,ay); g.lineTo(L,ay); g.stroke();
+    }
+    const im=new Image(); im.onload=()=>useImage(im); im.src=c.toDataURL('image/jpeg',.9);
+  };
+})();
+</script>
