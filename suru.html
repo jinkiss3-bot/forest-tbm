@@ -57,7 +57,10 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
 .thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:calc(50% - 4px);border-radius:8px;border:2px solid var(--line)}
 .note{font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .small{background:none;border:0;color:var(--accent);font:700 17px var(--font);text-decoration:underline;cursor:pointer;padding:6px}
-input[type=file].vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.pick{position:relative}
+.big{box-sizing:border-box}
+.pick input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;z-index:2}
+.pick:focus-within .big{outline:4px solid #ff9f1c;outline-offset:3px}
 .steps3{display:flex;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:700;color:var(--muted)}
 .steps3 span{padding:4px 10px;border-radius:999px;border:2px solid var(--line)}
 .steps3 span.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
@@ -77,7 +80,7 @@ input[type=file].vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hi
   <span class="addr" id="addrText"></span>
 </div>
 <div class="wrap">
-  <header><h1>수구 점검기</h1><span class="tag">시제품 0.3</span></header>
+  <header><h1>수구 점검기</h1><span class="tag">시제품 0.3.1</span></header>
 
   <!-- 시작 -->
   <section id="home" class="wrap">
@@ -113,8 +116,8 @@ input[type=file].vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hi
     <h2 id="shotTitle"></h2>
     <div id="pick" class="wrap" style="gap:12px">
       <div class="card" id="howCard"></div>
-      <button class="big" id="btnPhoto" type="button">사진 찍기 · 불러오기<small>누르면 카메라나 갤러리를 고를 수 있습니다</small></button>
-      <input type="file" id="fileLib" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
+      <div class="pick"><span class="big">사진 찍기 · 불러오기<small>누르면 카메라나 갤러리를 고를 수 있습니다</small></span><input type="file" id="fileLib" accept="image/*" aria-label="사진 찍기 또는 불러오기"></div>
+      <div class="pick"><span class="big sub">카메라 바로 열기</span><input type="file" id="fileCam" accept="image/*" capture="environment" aria-label="카메라 바로 열기"></div>
       <p style="font-size:16px;color:var(--muted)">카메라가 안 열리면 휴대폰 카메라 앱으로 먼저 찍은 뒤, 이 버튼을 눌러 갤러리에서 고르세요.</p>
       <button class="small" id="btnSample" type="button">예시 그림으로 연습하기</button>
     </div>
@@ -228,7 +231,7 @@ input[type=file].vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hi
     im.src=url; e.target.value='';
   }
   $('fileLib').addEventListener('change',loadFile);
-  $('btnPhoto').onclick=()=>$('fileLib').click();
+  $('fileCam').addEventListener('change',loadFile);
   $('btnStart').onclick=()=>openShot();
   $('btnHome0').onclick=()=>show('home');
   function fit(){
