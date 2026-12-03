@@ -45,6 +45,13 @@ p{margin:0}
 .card svg{width:100%;height:auto}
 .stepbar{font-size:16px;font-weight:700;color:var(--muted)}
 .ask{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:900;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+/* 점 안내: 왼쪽 작은 그림에서 지금 찍을 자리가 깜빡인다 */
+.ask .guide{flex:0 0 44%;max-width:190px}
+.ask .guide svg{width:100%;height:auto;display:block}
+.ask .txt{display:flex;flex-direction:column;gap:4px;line-height:1.3}
+.ask .txt small{font-size:17px;font-weight:700;color:var(--muted)}
+.ask .num{display:inline-block;padding:0 8px;border-radius:8px;color:#111;border:2px solid #fff;box-shadow:0 0 0 1px #0006;align-self:flex-start}
+@media (prefers-reduced-motion:no-preference){@keyframes blink{50%{opacity:.2}} .blink{animation:blink 1s infinite}}
 .dot{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#111;border:3px solid #fff;box-shadow:0 0 0 1px #0006}
 .stage{position:relative;align-self:center;max-width:100%}
 canvas.cv{display:block;touch-action:none;border-radius:10px;max-width:100%;background:#000}
@@ -87,7 +94,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   <span class="addr" id="addrText"></span>
 </div>
 <div class="wrap">
-  <header><h1>수구 점검기</h1><span class="tag">시제품 0.5.0</span></header>
+  <header><h1>수구 점검기</h1><span class="tag">시제품 0.6.0</span></header>
 
   <!-- 시작: 벤 방향 버튼을 누르면 바로 카메라가 열린다 (사진 1 = 옆에서) -->
   <section id="home" class="wrap">
@@ -128,7 +135,11 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
       <div class="stage"><canvas class="cv" id="cv"></canvas><canvas class="loupe" id="loupe" width="260" height="260" hidden></canvas></div>
       <p class="live" id="live"></p>
       <p class="msg" id="msg" hidden></p>
-      <button class="big" id="btnNext" type="button">다음</button>
+      <div class="row" id="confirmRow" hidden>
+        <button class="big" id="btnOk" type="button">맞아요</button>
+        <button class="big sub" id="btnRedo" type="button">다시 찍기</button>
+      </div>
+      <button class="big" id="btnNext" type="button" hidden>다음</button>
       <div class="row">
         <button class="big sub" id="btnUndo" type="button">점 하나 지우기</button>
         <button class="big sub" id="btnRe" type="button">사진 다시</button>
@@ -213,18 +224,20 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
     $('shotTitle').textContent=S.title;
     $('howCard').innerHTML = S.svg + '<ol style="margin:0;padding-left:1.3em">'+S.how.map(t=>`<li>${t}</li>`).join('')+'</ol>';
     const d=data[id];
-    if(d && d.img && !d.skipped){ $('pick').hidden=true; $('mark').hidden=false; fit(); draw(); }
-    else { $('pick').hidden=false; $('mark').hidden=true; }
     show('shot');
+    if(d && d.img && !d.skipped){ setMark(true); fit(); draw(); }
+    else setMark(false);
   }
+  // 점 찍기 화면에서는 "찍으세요" 제목을 숨겨 사진과 버튼이 한 화면에 들어오게 한다
+  function setMark(on){ $('pick').hidden=on; $('mark').hidden=!on; $('shotTitle').hidden=on; }
 
   // ---------- 이미지
   function useImage(src){
     const s=Math.min(1,1600/Math.max(src.width,src.height)), c=document.createElement('canvas');
     c.width=Math.round(src.width*s); c.height=Math.round(src.height*s); c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-    data[cur()]={img:c, pts:[], skipped:false};
+    data[cur()]={img:c, pts:[], pend:false, skipped:false};
     cv.width=c.width; cv.height=c.height;
-    $('pick').hidden=true; $('mark').hidden=false; $('msg').hidden=true; fit(); draw();
+    setMark(true); $('msg').hidden=true; fit(); draw();
   }
   function loadFile(e){
     const f=e.target.files&&e.target.files[0]; if(!f) return;
@@ -242,7 +255,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   $('goNoCam').onclick=()=>show('dir');
   function fit(){
     const d=data[cur()]; if(!d) return; cv.width=d.img.width; cv.height=d.img.height;
-    const maxW=$('mark').clientWidth||600, maxH=Math.max(260,innerHeight*0.6), r=Math.min(maxW/cv.width,maxH/cv.height);
+    const maxW=$('mark').clientWidth||600, maxH=Math.max(240,innerHeight*0.45), r=Math.min(maxW/cv.width,maxH/cv.height);
     cv.style.width=Math.round(cv.width*r)+'px'; cv.style.height=Math.round(cv.height*r)+'px';
   }
   addEventListener('resize',()=>{ if(!$('mark').hidden){ fit(); draw(); } });
@@ -292,14 +305,36 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
       ctx.lineWidth=3*s; ctx.strokeStyle='#fff'; ctx.stroke(); ctx.lineWidth=1*s; ctx.strokeStyle='#000'; ctx.stroke();
       ctx.fillStyle='#111'; ctx.font=`900 ${17*s}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),q.x,q.y+1*s);
     });
-    const n=S.pts.length;
-    if(p.length<n){ $('ask').innerHTML=`<span class="dot" style="background:${S.pts[p.length][1]}">${p.length+1}</span><span>${S.pts[p.length][0]}을(를) 누르세요</span>`; $('live').textContent=''; }
-    else {
+    // 안내: 한 번에 점 하나. 찍은 점은 [맞아요]를 눌러야 다음으로 넘어간다
+    const n=S.pts.length, done=(p.length===n && !d.pend && !fresh), k=(d.pend||fresh)?p.length-1:p.length;
+    $('confirmRow').hidden=!d.pend || drag>=0; $('btnNext').hidden=!done;
+    if(!done){
+      const num=`<span class="num" style="background:${S.pts[k][1]}">${k+1}번 점</span>`;
+      $('ask').innerHTML=`<span class="guide">${guideSVG(id,k)}</span><span class="txt">${num}`+
+        (d.pend ? `<span>이 자리가 맞나요?</span><small>틀리면 점을 끌어 옮기거나 [다시 찍기]를 누르세요.</small>`
+                : `<span>${S.pts[k][0]}</span><small>그림에서 깜빡이는 자리를 사진에서 누르세요. 손을 떼면 찍힙니다.</small>`)+`</span>`;
+      $('live').textContent=''; if(!d.pend) $('msg').hidden=true;
+    } else {
       const v=compute(id,p); d.val=v;
-      $('ask').innerHTML=`<span class="dot" style="background:var(--ok-bg)">✔</span><span>점 ${n}개를 다 찍었습니다. 위치가 틀리면 점을 끌어 고치세요.</span>`;
+      $('ask').innerHTML=`<span class="dot" style="background:var(--ok-bg)">✔</span><span class="txt"><span>점 ${n}개를 다 찍었습니다.</span><small>위치가 틀리면 점을 끌어 고치세요.</small></span>`;
       $('live').textContent=liveText(id,v);
       if(v.err){ $('msg').textContent=v.err; $('msg').hidden=false; } else $('msg').hidden=true;
     }
+  }
+  // 안내 그림: 찍는 방법 그림(글자 제외) 위에 점 자리를 표시. 지금 찍을 점은 크게 깜빡인다
+  const GUIDE={
+    top:[[30,75],[72,75],[86,75],[270,75]],
+    stump:[[150,62],[40,105],[162,50],[262,50]],
+    butt:[[150,108],[40,65],[162,120],[262,120]],
+    before:[[90,60],[140,85],[90,85],[210,85]]
+  };
+  function guideSVG(id,k){
+    const S=SHOTS[id], base=S.svg.replace(/<text[\s\S]*?<\/text>/g,'').replace(/<circle[^>]*\/>/g,'').replace('</svg>','');
+    const dots=GUIDE[id].map((g,i)=> i<k ? `<circle cx="${g[0]}" cy="${g[1]}" r="9" fill="${S.pts[i][1]}" stroke="#fff" stroke-width="2"/>` : '').join('');
+    const g=GUIDE[id][k], col=S.pts[k][1];
+    return base.replace('role="img"','aria-hidden="true"')+dots+
+      `<g class="blink"><circle cx="${g[0]}" cy="${g[1]}" r="21" fill="${col}" stroke="#fff" stroke-width="4"/><circle cx="${g[0]}" cy="${g[1]}" r="23" fill="none" stroke="#000" stroke-width="1.5"/>`+
+      `<text x="${g[0]}" y="${g[1]+9}" font-size="26" font-weight="900" text-anchor="middle" fill="#111">${k+1}</text></g></svg>`;
   }
 
   // ---------- 누르기·끌기
@@ -307,7 +342,9 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   cv.addEventListener('pointerdown',e=>{
     const d=data[cur()]; if(!d) return; const q=toCanvas(e), n=SHOTS[cur()].pts.length;
     let best=-1,bd=1e9; d.pts.forEach((p,i)=>{const dd=Math.hypot(p.x-q.x,p.y-q.y); if(dd<bd){bd=dd;best=i;}});
-    if(d.pts.length<n){ d.pts.push({x:q.x,y:q.y}); drag=d.pts.length-1; }   // 다 찍기 전에는 항상 새 점
+    if(drag>=0) return;                                                      // 손가락 하나만 받는다
+    if(d.pend){ drag=d.pts.length-1; d.pts[drag].x=q.x; d.pts[drag].y=q.y; }  // 확인 전인 점: 누른 곳으로 옮기기
+    else if(d.pts.length<n){ d.pts.push({x:q.x,y:q.y}); drag=d.pts.length-1; fresh=true; } // 새 점(손을 떼야 찍힘)
     else if(best>=0 && bd<40*q.s) drag=best;                                // 다 찍은 뒤에는 끌어서 고치기
     else return;
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
@@ -317,8 +354,15 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
     if(drag<0) return; const d=data[cur()], q=toCanvas(e);
     d.pts[drag].x=Math.max(0,Math.min(cv.width,q.x)); d.pts[drag].y=Math.max(0,Math.min(cv.height,q.y)); draw(); loupe();
   });
-  const end=()=>{ drag=-1; lp.hidden=true; };
-  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  let fresh=false;   // 지금 누르고 있는 점이 새로 찍는 점인지
+  const end=cancelled=>{
+    if(drag<0) return; const d=data[cur()];
+    if(fresh){ if(cancelled) d.pts.pop(); else d.pend=true; }   // 손을 떼면 찍힘(확인 대기). 터치가 취소되면 버림
+    fresh=false; drag=-1; lp.hidden=true; draw();
+  };
+  cv.addEventListener('pointerup',()=>end(false)); cv.addEventListener('pointercancel',()=>end(true));
+  $('btnOk').onclick=()=>{ const d=data[cur()]; if(d&&d.pend){ d.pend=false; draw(); } };
+  $('btnRedo').onclick=()=>{ const d=data[cur()]; if(d&&d.pend){ d.pts.pop(); d.pend=false; draw(); } };
   function loupe(){
     if(drag<0) return; const p=data[cur()].pts[drag], z=3, h=lp.width/(2*z);
     lctx.fillStyle='#000'; lctx.fillRect(0,0,lp.width,lp.height);
@@ -330,7 +374,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   // ---------- 버튼
   $('goBefore').onclick=()=>startMode('before');
   $('btnHome1').onclick=$('btnHome2').onclick=()=>show('home');
-  $('btnUndo').onclick=()=>{ const d=data[cur()]; if(d&&d.pts.length){ d.pts.pop(); draw(); } };
+  $('btnUndo').onclick=()=>{ const d=data[cur()]; if(d&&d.pts.length){ d.pts.pop(); d.pend=false; draw(); } };
   $('btnRe').onclick=()=>{ delete data[cur()]; openShot(); };
   $('dirDown').onclick=()=>chooseDir('down');
   $('dirUp').onclick=()=>chooseDir('up');
