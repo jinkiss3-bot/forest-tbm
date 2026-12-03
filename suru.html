@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>수구 점검기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
@@ -25,16 +29,16 @@ body{color:var(--fg);font-family:var(--font);font-size:19px;line-height:1.55;
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:28px;font-weight:900;margin:0}
-.tag{font-size:14px;color:var(--muted)}
+.tag{font-size:16px;color:var(--muted)}
 h2{font-size:23px;font-weight:900;margin:0;text-wrap:balance}
 p{margin:0}
 .inapp{background:var(--bad-bg);border-bottom:3px solid var(--bad);margin:-12px calc(-1*max(16px,env(safe-area-inset-left,0px))) 0;padding:14px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
 .inapp b{color:var(--bad);font-size:22px}
-.inapp .addr{font-size:15px;word-break:break-all;color:var(--muted)}
+.inapp .addr{font-size:17px;word-break:break-all;color:var(--muted)}
 .big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:72px;border-radius:14px;border:0;
   background:var(--accent);color:var(--accent-fg);font:900 24px/1.25 var(--font);cursor:pointer;padding:14px;text-align:center}
 .big.sub{background:var(--surface);color:var(--fg);border:2px solid var(--line);font-weight:700;font-size:20px;min-height:60px}
-.big small{display:block;font-size:16px;font-weight:700;opacity:.85}
+.big small{display:block;font-size:18px;font-weight:700;opacity:.85}
 .big:focus-visible,.small:focus-visible{outline:4px solid #ff9f1c;outline-offset:3px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
 .card{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -46,27 +50,29 @@ p{margin:0}
 canvas.cv{display:block;touch-action:none;border-radius:10px;max-width:100%;background:#000}
 canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 10px #0008;pointer-events:none}
 .live{font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
-.msg{border-radius:10px;padding:10px 14px;font-weight:700;font-size:17px;background:var(--bad-bg);color:var(--bad)}
+.msg{border-radius:10px;padding:10px 14px;font-weight:700;font-size:19px;background:var(--bad-bg);color:var(--bad)}
 .verdict{border-radius:16px;padding:18px;text-align:center;font-weight:900;font-size:30px;border:3px solid}
 .ok{--c:var(--ok);--cb:var(--ok-bg)}.warn{--c:var(--warn);--cb:var(--warn-bg)}.bad{--c:var(--bad);--cb:var(--bad-bg)}
 .verdict{background:var(--cb);color:var(--c);border-color:var(--c)}
 .check{background:var(--surface);border:2px solid var(--line);border-left:10px solid var(--c);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
-.check .k{font-size:16px;color:var(--muted);font-weight:700}
+.check .k{font-size:18px;color:var(--muted);font-weight:700}
 .check .v{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--c)}
 .check .m{font-size:19px;font-weight:700}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:calc(50% - 4px);border-radius:8px;border:2px solid var(--line)}
-.note{font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
-.small{background:none;border:0;color:var(--accent);font:700 17px var(--font);text-decoration:underline;cursor:pointer;padding:6px}
+.note{font-size:17px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.small{background:none;border:0;color:var(--accent);font:700 19px var(--font);text-decoration:underline;cursor:pointer;padding:10px 6px;min-height:48px}
+.hint{font-size:18px;color:var(--muted)}
 .pick{position:relative}
 .big{box-sizing:border-box}
 .pick input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;z-index:2}
 .pick:focus-within .big{outline:4px solid #ff9f1c;outline-offset:3px}
-.steps3{display:flex;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:700;color:var(--muted)}
-.steps3 span{padding:4px 10px;border-radius:999px;border:2px solid var(--line)}
-.steps3 span.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.steps3 span.done{color:var(--ok);border-color:var(--ok)}
-.intro3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.intro3 .card{padding:12px}
+/* 진행 표시: 버튼처럼 보이지 않게 테두리 없는 글자로 */
+.progress{font-size:19px;font-weight:700;color:var(--muted)}
+.progress b{color:var(--fg);font-size:21px}
+.intro3{display:flex;flex-direction:column;gap:12px}
+.intro3 .card{padding:14px}
+.intro3 figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.intro3 figcaption{font-size:18px;font-weight:700}
 @media (prefers-reduced-motion:no-preference){.big{transition:transform .08s}.big:active{transform:scale(.98)}}
 </style>
 
@@ -80,7 +86,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   <span class="addr" id="addrText"></span>
 </div>
 <div class="wrap">
-  <header><h1>수구 점검기</h1><span class="tag">시제품 0.3.2</span></header>
+  <header><h1>수구 점검기</h1><span class="tag">시제품 0.4.0</span></header>
 
   <!-- 시작 -->
   <section id="home" class="wrap">
@@ -96,7 +102,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   <section id="intro" class="wrap" hidden>
     <h2>보통 사진 2장을 찍습니다</h2>
     <div class="intro3" id="intro3"></div>
-    <p>수구를 <b>아래로</b> 벴으면 비스듬한 면이 <b>그루터기</b>에, <b>위로</b> 벴으면 <b>쓰러진 나무 밑동</b>에 남습니다. 1번 사진 다음에 어느 쪽으로 벴는지 물어봅니다.</p>
+    <p>수구를 <b>아래로</b> 벴으면 비스듬한 면이 <b>그루터기</b>에, <b>위로</b> 벴으면 <b>쓰러진 나무 밑동</b>에 남습니다. 사진 1을 찍은 다음에 어느 쪽으로 벴는지 물어봅니다.</p>
     <button class="big" id="btnStart" type="button">시작하기</button>
     <button class="small" id="btnHome0" type="button">처음으로</button>
   </section>
@@ -107,18 +113,18 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
     <button class="big" id="dirDown" type="button">아래로<small>그루터기 옆을 찍습니다</small></button>
     <button class="big" id="dirUp" type="button">위로<small>쓰러진 나무 밑동 옆을 찍습니다</small></button>
     <button class="big sub" id="dirBoth" type="button">위아래 다<small>둘 다 찍어서 각도를 더합니다</small></button>
-    <button class="small" id="dirBack" type="button">1번 사진으로 돌아가기</button>
+    <button class="small" id="dirBack" type="button">사진 1로 돌아가기</button>
   </section>
 
   <!-- 촬영·점 찍기 -->
   <section id="shot" class="wrap" hidden>
-    <div class="steps3" id="stepbar"></div>
+    <p class="progress" id="stepbar"></p>
     <h2 id="shotTitle"></h2>
     <div id="pick" class="wrap" style="gap:12px">
       <div class="card" id="howCard"></div>
-      <div class="pick"><span class="big">사진 찍기 · 불러오기<small>누르면 카메라나 갤러리를 고를 수 있습니다</small></span><input type="file" id="fileLib" accept="image/*" aria-label="사진 찍기 또는 불러오기"></div>
-      <div class="pick"><span class="big sub">카메라 바로 열기</span><input type="file" id="fileCam" accept="image/*" capture="environment" aria-label="카메라 바로 열기"></div>
-      <p style="font-size:16px;color:var(--muted)">카메라가 안 열리면 휴대폰 카메라 앱으로 먼저 찍은 뒤, 이 버튼을 눌러 갤러리에서 고르세요.</p>
+      <div class="pick"><span class="big">카메라 열기<small>누르면 카메라가 바로 열립니다</small></span><input type="file" id="fileCam" accept="image/*" capture="environment" aria-label="카메라 열기"></div>
+      <div class="pick"><span class="big sub">사진 불러오기<small>이미 찍은 사진을 갤러리에서 고릅니다</small></span><input type="file" id="fileLib" accept="image/*" aria-label="사진 불러오기"></div>
+      <p class="hint">카메라가 안 열리면 휴대폰 카메라 앱으로 먼저 찍은 뒤, [사진 불러오기]를 눌러 갤러리에서 고르세요.</p>
       <button class="small" id="btnSample" type="button">예시 그림으로 연습하기</button>
     </div>
     <div id="mark" class="wrap" style="gap:12px" hidden>
@@ -141,7 +147,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
     <div class="wrap" id="checks" style="gap:12px"></div>
     <button class="big" id="btnSpeak" type="button">소리로 듣기</button>
     <div class="thumbs" id="thumbs"></div>
-    <p style="font-size:16px;color:var(--muted)">기록이 필요하면 이 화면을 휴대폰으로 캡처해 두세요.</p>
+    <p class="hint">기록이 필요하면 이 화면을 휴대폰으로 캡처해 두세요.</p>
     <div class="row">
       <button class="big sub" id="btnBack" type="button">점 다시 맞추기</button>
       <button class="big sub" id="btnHome2" type="button">처음으로</button>
@@ -162,9 +168,12 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   const C={o:'#ff9f1c',y:'#ffd23f',b:'#00a6d6',w:'#e5e5e5',p:'#ff6fb5',g:'#7ddc6f'};
 
   // ---------- 촬영 단계 정의
-  const SVG_TOP=`<svg viewBox="0 0 300 150" role="img" aria-label="그루터기를 바로 위에서 본 그림"><ellipse cx="150" cy="75" rx="120" ry="62" fill="#c79a62"/><path d="M30 75 A120 62 0 0 1 72 28 L72 122 A120 62 0 0 1 30 75Z" fill="#e8cf9f"/><rect x="72" y="20" width="14" height="110" fill="#7a5530"/><text x="40" y="146" font-size="13" fill="currentColor">수구 바닥</text><text x="66" y="14" font-size="13" fill="currentColor">경첩부</text><text x="170" y="80" font-size="13" fill="currentColor">추구면</text></svg>`;
-  const SVG_SIDE_STUMP=`<svg viewBox="0 0 300 150" role="img" aria-label="그루터기를 옆에서 본 그림"><path d="M60 140 L60 92 L140 62 L150 62 L150 56 L240 56 L240 140Z" fill="#a9783f"/><path d="M60 92 L140 62" stroke="#ff9f1c" stroke-width="5"/><path d="M150 56 L240 56" stroke="#00a6d6" stroke-width="5"/><text x="40" y="60" font-size="13" fill="currentColor">비스듬한 면</text><text x="180" y="46" font-size="13" fill="currentColor">추구면</text></svg>`;
-  const SVG_SIDE_BUTT=`<svg viewBox="0 0 300 150" role="img" aria-label="쓰러진 나무 밑동을 옆에서 본 그림"><path d="M20 50 L230 50 L250 80 L230 82 L230 120 L20 120Z" fill="#a9783f"/><path d="M230 50 L250 80" stroke="#ff9f1c" stroke-width="5"/><path d="M230 82 L230 120" stroke="#00a6d6" stroke-width="5"/><text x="140" y="40" font-size="13" fill="currentColor">비스듬한 면</text><text x="160" y="140" font-size="13" fill="currentColor">추구면</text></svg>`;
+  const SVG_TOP=`<svg viewBox="0 0 300 150" role="img" aria-label="그루터기를 바로 위에서 본 그림"><ellipse cx="150" cy="75" rx="120" ry="62" fill="#c79a62"/><path d="M30 75 A120 62 0 0 1 72 28 L72 122 A120 62 0 0 1 30 75Z" fill="#e8cf9f"/><rect x="72" y="20" width="14" height="110" fill="#7a5530"/><text x="36" y="147" font-size="16" font-weight="700" fill="currentColor">수구 바닥</text><text x="56" y="15" font-size="16" font-weight="700" fill="currentColor">경첩부</text><text x="165" y="81" font-size="16" font-weight="700" fill="currentColor">추구면</text></svg>`;
+  // 옆모습: 사용자가 그린 모양(왼쪽 아래에서 꼭짓점으로 올라가는 비스듬한 면 + 작은 계단 + 평평한 추구면).
+  // 위로 벤 경우(밑동)는 같은 모양을 위아래로 뒤집는다.
+  const SIDE_SHAPE=`<path d="M40 165 L40 105 L150 62 L162 62 L162 50 L262 50 L262 165Z" fill="#a9783f"/><path d="M40 105 L150 62" stroke="#ff9f1c" stroke-width="6" stroke-linecap="round"/><path d="M150 62 L162 62 L162 50" stroke="#7a5530" stroke-width="3" fill="none"/><path d="M162 50 L262 50" stroke="#00a6d6" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="62" r="6" fill="#ffd23f" stroke="#fff" stroke-width="2"/>`;
+  const SVG_SIDE_STUMP=`<svg viewBox="0 0 300 170" role="img" aria-label="수구를 아래로 벤 그루터기를 옆에서 본 그림: 왼쪽 아래에서 꼭짓점으로 올라가는 비스듬한 면, 작은 계단, 평평한 추구면">${SIDE_SHAPE}<text x="8" y="72" font-size="16" font-weight="700" fill="currentColor">비스듬한 면</text><text x="112" y="38" font-size="16" font-weight="700" fill="currentColor">꼭짓점</text><text x="196" y="38" font-size="16" font-weight="700" fill="currentColor">추구면</text></svg>`;
+  const SVG_SIDE_BUTT=`<svg viewBox="0 0 300 170" role="img" aria-label="수구를 위로 벤 밑동을 옆에서 본 그림: 그루터기 그림을 위아래로 뒤집은 모양"><g transform="translate(0 170) scale(1 -1)">${SIDE_SHAPE}</g><text x="8" y="112" font-size="16" font-weight="700" fill="currentColor">비스듬한 면</text><text x="112" y="144" font-size="16" font-weight="700" fill="currentColor">꼭짓점</text><text x="196" y="144" font-size="16" font-weight="700" fill="currentColor">추구면</text></svg>`;
   const SVG_BEFORE=`<svg viewBox="0 0 300 150" role="img" aria-label="수구를 낸 나무를 옆에서 본 그림"><rect x="90" y="5" width="120" height="140" fill="#8a6440"/><path d="M90 60 L140 85 L90 85Z" fill="var(--surface)"/><path d="M90 60 L140 85" stroke="#ff9f1c" stroke-width="5"/><path d="M90 85 L140 85" stroke="#00a6d6" stroke-width="5"/></svg>`;
 
   const SHOTS={
@@ -176,7 +185,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
       pts:[['수구 꼭짓점(가장 안쪽)',C.y],['비스듬한 면이 나무 겉에 닿는 곳',C.o],['추구면(윗면) 한쪽 끝',C.b],['추구면(윗면) 다른 쪽 끝',C.w]],
       sample:'stump'},
     butt:{title:'쓰러진 나무 밑동을 옆에서 찍으세요', svg:SVG_SIDE_BUTT,
-      how:['밑동 끝을 옆에서 찍습니다.','위쪽으로 비스듬히 벤 각도를 잽니다.'],
+      how:['쓰러진 나무 밑동 끝을 옆에서 찍습니다.','위쪽으로 비스듬히 벤 각도를 잽니다.'],
       pts:[['수구 꼭짓점(가장 안쪽)',C.y],['비스듬한 면이 나무 겉에 닿는 곳',C.o],['추구면 한쪽 끝',C.b],['추구면 다른 쪽 끝',C.w]],
       sample:'butt'},
     before:{title:'수구를 옆에서 찍으세요', svg:SVG_BEFORE,
@@ -199,15 +208,17 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
     mode=m; idx=0; data={}; dirChosen=false; MODES.after=['top'];
     if(m==='after'){
       $('intro3').innerHTML=
-        `<div class="card"><b>1. 그루터기 위에서</b>${SHOTS.top.svg}<span style="font-size:16px;color:var(--muted)">깊이 · 경첩부</span></div>`+
-        `<div class="card"><b>2. 옆에서 (벤 쪽)</b>${SHOTS.butt.svg}<span style="font-size:16px;color:var(--muted)">수구각 · 아래로 벴으면 그루터기 옆, 위로 벴으면 밑동 옆</span></div>`;
+        `<div class="card"><b>사진 1 · 그루터기를 위에서</b>${SHOTS.top.svg}<span class="hint">수구 깊이 · 경첩부 두께를 잽니다</span></div>`+
+        `<div class="card"><b>사진 2 · 벤 쪽을 옆에서</b><span class="hint">수구각을 잽니다</span>`+
+        `<figure>${SHOTS.stump.svg}<figcaption>아래로 벴으면: 그루터기 옆</figcaption></figure>`+
+        `<figure>${SHOTS.butt.svg}<figcaption>위로 벴으면: 쓰러진 나무 밑동 옆 (위아래가 뒤집힌 모양)</figcaption></figure></div>`;
       show('intro');
     } else openShot();
   }
   function chooseDir(k){ MODES.after=DIRS[k].slice(); dirChosen=true; ['stump','butt'].forEach(s=>{ if(!MODES.after.includes(s)) delete data[s]; }); idx=1; openShot(); }
   function openShot(){
     const id=cur(), S=SHOTS[id], list=(mode==='after'&&!dirChosen)?['top','side']:MODES[mode], n=list.length;
-    $('stepbar').innerHTML = n>1 ? list.map((k,i)=>`<span class="${i===idx?'on':(i<idx?'done':'')}">${i+1}. ${SHORT[k]||'옆에서'}</span>`).join('') : '';
+    $('stepbar').innerHTML = n>1 ? `<b>사진 ${idx+1} / ${n}</b> · ${SHORT[list[idx]]||'옆에서'}` : '';
     $('shotTitle').textContent=S.title;
     $('howCard').innerHTML = S.svg + '<ol style="margin:0;padding-left:1.3em">'+S.how.map(t=>`<li>${t}</li>`).join('')+'</ol>';
     const d=data[id];
@@ -432,10 +443,10 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
         g.fillStyle='#8a6440'; g.beginPath(); g.moveTo(L,800); g.lineTo(L,fy); g.lineTo(ax,ay); g.lineTo(ax+20,ay); g.lineTo(ax+20,by); g.lineTo(R,by); g.lineTo(R,800); g.closePath(); g.fill();
         g.strokeStyle='#e9d3a6'; g.lineWidth=6; g.beginPath(); g.moveTo(L,fy); g.lineTo(ax,ay); g.moveTo(ax+20,by); g.lineTo(R,by); g.stroke();
         g.fillStyle='#fff'; g.font='bold 40px sans-serif'; g.fillText('← 넘어간 방향',60,80);
-      } else { // 윗면 15°, 누운 통나무
-        const y0=420,y1=640,bx=850;
-        g.fillStyle='#8a6440'; g.beginPath(); g.moveTo(100,y0); g.lineTo(bx,y0); g.lineTo(bx+Math.tan(15*Math.PI/180)*120,y0+120); g.lineTo(bx,y0+125); g.lineTo(bx,y1); g.lineTo(100,y1); g.closePath(); g.fill();
-        g.strokeStyle='#e9d3a6'; g.lineWidth=6; g.beginPath(); g.moveTo(bx,y0); g.lineTo(bx+Math.tan(15*Math.PI/180)*120,y0+120); g.moveTo(bx,y0+125); g.lineTo(bx,y1); g.stroke();
+      } else { // 윗면 15°: 그루터기 그림을 위아래로 뒤집은 밑동
+        const L=300,R=900,ax=L+0.30*(R-L),ay=470, fy=ay-Math.tan(15*Math.PI/180)*(ax-L), by=ay+30;
+        g.fillStyle='#8a6440'; g.beginPath(); g.moveTo(L,100); g.lineTo(L,fy); g.lineTo(ax,ay); g.lineTo(ax+20,ay); g.lineTo(ax+20,by); g.lineTo(R,by); g.lineTo(R,100); g.closePath(); g.fill();
+        g.strokeStyle='#e9d3a6'; g.lineWidth=6; g.beginPath(); g.moveTo(L,fy); g.lineTo(ax,ay); g.moveTo(ax+20,by); g.lineTo(R,by); g.stroke();
         g.fillStyle='#fff'; g.font='bold 40px sans-serif'; g.fillText('쓰러진 나무의 밑동 끝',60,80);
       }
     } else { // before: 윗면 25°, 깊이 22%
