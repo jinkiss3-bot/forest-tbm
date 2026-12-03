@@ -69,10 +69,11 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
 /* 진행 표시: 버튼처럼 보이지 않게 테두리 없는 글자로 */
 .progress{font-size:19px;font-weight:700;color:var(--muted)}
 .progress b{color:var(--fg);font-size:21px}
-.intro3{display:flex;flex-direction:column;gap:12px}
-.intro3 .card{padding:14px}
-.intro3 figure{margin:0;display:flex;flex-direction:column;gap:4px}
-.intro3 figcaption{font-size:18px;font-weight:700}
+/* 시작 화면: 그림 + 카메라 버튼이 한 줄. 줄 전체가 카메라 버튼 */
+.opt{display:flex;gap:10px;align-items:stretch}
+.opt .ico{flex:0 0 34%;box-sizing:border-box;background:var(--surface);border:2px solid var(--line);border-radius:14px;display:grid;place-items:center;padding:6px}
+.opt .ico svg{width:100%;height:auto;display:block}
+.opt .big{flex:1 1 0;width:auto;min-height:96px}
 @media (prefers-reduced-motion:no-preference){.big{transition:transform .08s}.big:active{transform:scale(.98)}}
 </style>
 
@@ -86,34 +87,29 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   <span class="addr" id="addrText"></span>
 </div>
 <div class="wrap">
-  <header><h1>수구 점검기</h1><span class="tag">시제품 0.4.0</span></header>
+  <header><h1>수구 점검기</h1><span class="tag">시제품 0.5.0</span></header>
 
-  <!-- 시작 -->
+  <!-- 시작: 벤 방향 버튼을 누르면 바로 카메라가 열린다 (사진 1 = 옆에서) -->
   <section id="home" class="wrap">
     <div class="card">
-      <h2>무엇을 점검할까요?</h2>
-      <p>벌목이 끝난 그루터기와 쓰러진 나무를 찍어서, 근로자가 수구를 잘 냈는지 확인합니다.</p>
+      <h2>수구를 어느 쪽으로 벴나요?</h2>
+      <p>누르면 <b>카메라가 바로 열립니다.</b> 먼저 벤 쪽을 <b>옆에서</b> 찍고, 다음에 그루터기를 <b>위에서</b> 찍습니다.</p>
     </div>
-    <button class="big" id="goAfter" type="button">벌목 후 점검<small>그루터기·밑동 사진으로 수구각, 깊이, 경첩부 확인</small></button>
+    <div class="pick opt"><span class="ico" id="icoDown"></span><span class="big">아래로 벴음<small>그루터기 옆을 찍습니다</small></span><input type="file" id="camDown" accept="image/*" capture="environment" aria-label="아래로 벴음. 카메라를 열어 그루터기 옆을 찍습니다"></div>
+    <div class="pick opt"><span class="ico" id="icoUp"></span><span class="big">위로 벴음<small>쓰러진 나무 밑동 옆을 찍습니다</small></span><input type="file" id="camUp" accept="image/*" capture="environment" aria-label="위로 벴음. 카메라를 열어 밑동 옆을 찍습니다"></div>
+    <div class="pick"><span class="big">위아래 다 벴음<small>그루터기 옆부터 찍습니다</small></span><input type="file" id="camBoth" accept="image/*" capture="environment" aria-label="위아래 다 벴음. 카메라를 열어 그루터기 옆부터 찍습니다"></div>
+    <button class="small" id="goNoCam" type="button">카메라가 안 열리나요? 찍어 둔 사진·예시 그림으로 하기</button>
     <button class="big sub" id="goBefore" type="button">추구 전 점검<small>수구만 낸 나무를 옆에서 찍어 확인</small></button>
   </section>
 
-  <!-- 벌목 후 점검 안내 -->
-  <section id="intro" class="wrap" hidden>
-    <h2>보통 사진 2장을 찍습니다</h2>
-    <div class="intro3" id="intro3"></div>
-    <p>수구를 <b>아래로</b> 벴으면 비스듬한 면이 <b>그루터기</b>에, <b>위로</b> 벴으면 <b>쓰러진 나무 밑동</b>에 남습니다. 사진 1을 찍은 다음에 어느 쪽으로 벴는지 물어봅니다.</p>
-    <button class="big" id="btnStart" type="button">시작하기</button>
-    <button class="small" id="btnHome0" type="button">처음으로</button>
-  </section>
-
-  <!-- 벤 방향 묻기 -->
+  <!-- 카메라 없이 하기: 벤 방향 고르기 -->
   <section id="dir" class="wrap" hidden>
     <h2>수구를 어느 쪽으로 비스듬히 벴나요?</h2>
-    <button class="big" id="dirDown" type="button">아래로<small>그루터기 옆을 찍습니다</small></button>
-    <button class="big" id="dirUp" type="button">위로<small>쓰러진 나무 밑동 옆을 찍습니다</small></button>
-    <button class="big sub" id="dirBoth" type="button">위아래 다<small>둘 다 찍어서 각도를 더합니다</small></button>
-    <button class="small" id="dirBack" type="button">사진 1로 돌아가기</button>
+    <p class="hint">찍어 둔 사진을 고르거나 예시 그림으로 연습합니다.</p>
+    <button class="big" id="dirDown" type="button">아래로 벴음<small>그루터기 옆 사진부터</small></button>
+    <button class="big" id="dirUp" type="button">위로 벴음<small>쓰러진 나무 밑동 옆 사진부터</small></button>
+    <button class="big" id="dirBoth" type="button">위아래 다 벴음<small>그루터기 옆 사진부터</small></button>
+    <button class="small" id="dirBack" type="button">처음으로</button>
   </section>
 
   <!-- 촬영·점 찍기 -->
@@ -192,33 +188,28 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
       how:['넘어갈 방향과 직각인 옆에 서서, 수구 높이에서 똑바로 찍습니다.','수구 V자와 나무 양쪽 끝이 다 보이게 합니다.'],
       pts:[['수구 윗면이 나무 겉에 닿는 곳',C.o],['수구 꼭짓점(가장 안쪽)',C.y],['수구 아랫면이 나무 겉에 닿는 곳',C.b],['나무 반대편 끝',C.w]], sample:'before'}
   };
-  const MODES={after:['top'], before:['before']};
-  const DIRS={down:['top','stump'], up:['top','butt'], both:['top','stump','butt']};
+  // 사진 순서: 옆 사진(수구각)이 먼저, 위 사진(깊이·경첩부)이 나중
+  const MODES={after:['stump','top'], before:['before']};
+  const DIRS={down:['stump','top'], up:['butt','top'], both:['stump','butt','top']};
 
   let mode=null, idx=0, data={};   // data[shotId] = {img:canvas, pts:[], skipped:bool, val:{}}
   const cv=$('cv'), ctx=cv.getContext('2d'), lp=$('loupe'), lctx=lp.getContext('2d');
   let drag=-1;
 
-  function show(id){ ['home','intro','dir','shot','result'].forEach(s=>$(s).hidden=(s!==id)); window.scrollTo(0,0); }
+  function show(id){ ['home','dir','shot','result'].forEach(s=>$(s).hidden=(s!==id)); window.scrollTo(0,0); }
   function cur(){ return MODES[mode][idx]; }
   const SHORT={top:'위에서',stump:'그루터기 옆',butt:'밑동 옆',before:'수구 옆'};
-  let dirChosen=false;
 
-  function startMode(m){
-    mode=m; idx=0; data={}; dirChosen=false; MODES.after=['top'];
-    if(m==='after'){
-      $('intro3').innerHTML=
-        `<div class="card"><b>사진 1 · 그루터기를 위에서</b>${SHOTS.top.svg}<span class="hint">수구 깊이 · 경첩부 두께를 잽니다</span></div>`+
-        `<div class="card"><b>사진 2 · 벤 쪽을 옆에서</b><span class="hint">수구각을 잽니다</span>`+
-        `<figure>${SHOTS.stump.svg}<figcaption>아래로 벴으면: 그루터기 옆</figcaption></figure>`+
-        `<figure>${SHOTS.butt.svg}<figcaption>위로 벴으면: 쓰러진 나무 밑동 옆 (위아래가 뒤집힌 모양)</figcaption></figure></div>`;
-      show('intro');
-    } else openShot();
-  }
-  function chooseDir(k){ MODES.after=DIRS[k].slice(); dirChosen=true; ['stump','butt'].forEach(s=>{ if(!MODES.after.includes(s)) delete data[s]; }); idx=1; openShot(); }
+  // 시작 화면 그림(글자 없는 작은 그림)
+  $('icoDown').innerHTML=`<svg viewBox="30 40 245 135" aria-hidden="true">${SIDE_SHAPE}</svg>`;
+  $('icoUp').innerHTML=`<svg viewBox="30 -5 245 135" aria-hidden="true"><g transform="translate(0 170) scale(1 -1)">${SIDE_SHAPE}</g></svg>`;
+
+  function startMode(m){ mode=m; idx=0; data={}; openShot(); }
+  // 벤 방향을 정하고 사진 1(옆 사진)부터 시작
+  function chooseDir(k){ MODES.after=DIRS[k].slice(); startMode('after'); }
   function openShot(){
-    const id=cur(), S=SHOTS[id], list=(mode==='after'&&!dirChosen)?['top','side']:MODES[mode], n=list.length;
-    $('stepbar').innerHTML = n>1 ? `<b>사진 ${idx+1} / ${n}</b> · ${SHORT[list[idx]]||'옆에서'}` : '';
+    const id=cur(), S=SHOTS[id], n=MODES[mode].length;
+    $('stepbar').innerHTML = n>1 ? `<b>사진 ${idx+1} / ${n}</b> · ${SHORT[id]}` : '';
     $('shotTitle').textContent=S.title;
     $('howCard').innerHTML = S.svg + '<ol style="margin:0;padding-left:1.3em">'+S.how.map(t=>`<li>${t}</li>`).join('')+'</ol>';
     const d=data[id];
@@ -243,8 +234,12 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   }
   $('fileLib').addEventListener('change',loadFile);
   $('fileCam').addEventListener('change',loadFile);
-  $('btnStart').onclick=()=>openShot();
-  $('btnHome0').onclick=()=>show('home');
+  // 시작 화면의 방향 버튼: 버튼 자체가 카메라. 사진을 찍고 돌아오면 방향을 정하고 바로 점 찍기로 간다.
+  [['camDown','down'],['camUp','up'],['camBoth','both']].forEach(([id,k])=>$(id).addEventListener('change',e=>{
+    if(!(e.target.files&&e.target.files[0])) return;   // 카메라를 그냥 닫으면 시작 화면 그대로
+    chooseDir(k); loadFile(e);
+  }));
+  $('goNoCam').onclick=()=>show('dir');
   function fit(){
     const d=data[cur()]; if(!d) return; cv.width=d.img.width; cv.height=d.img.height;
     const maxW=$('mark').clientWidth||600, maxH=Math.max(260,innerHeight*0.6), r=Math.min(maxW/cv.width,maxH/cv.height);
@@ -333,7 +328,6 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   }
 
   // ---------- 버튼
-  $('goAfter').onclick=()=>startMode('after');
   $('goBefore').onclick=()=>startMode('before');
   $('btnHome1').onclick=$('btnHome2').onclick=()=>show('home');
   $('btnUndo').onclick=()=>{ const d=data[cur()]; if(d&&d.pts.length){ d.pts.pop(); draw(); } };
@@ -341,7 +335,7 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
   $('dirDown').onclick=()=>chooseDir('down');
   $('dirUp').onclick=()=>chooseDir('up');
   $('dirBoth').onclick=()=>chooseDir('both');
-  $('dirBack').onclick=()=>{ idx=0; openShot(); };
+  $('dirBack').onclick=()=>show('home');
   $('btnNext').onclick=()=>{
     const id=cur(), d=data[id], n=SHOTS[id].pts.length;
     if(!d||d.pts.length<n){ $('msg').textContent=`점 ${n}개를 모두 찍어 주세요. (지금 ${d?d.pts.length:0}개)`; $('msg').hidden=false; return; }
@@ -349,7 +343,6 @@ canvas.loupe{position:absolute;top:8px;width:130px;height:130px;border-radius:50
     nextShot();
   };
   function nextShot(){
-    if(mode==='after' && cur()==='top'){ show('dir'); return; }
     if(idx<MODES[mode].length-1){ idx++; openShot(); } else showResult();
   }
   $('btnBack').onclick=()=>{ idx=0; openShot(); };
